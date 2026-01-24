@@ -7,7 +7,7 @@ services:
   - type: web
     name: qrchef
     runtime: python3
-    buildCommand: "./build.sh"
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate"
     startCommand: "gunicorn myproject.wsgi:application"
     plan: free
     envVars:
