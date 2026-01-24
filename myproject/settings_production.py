@@ -1,4 +1,5 @@
 import os
+import dj_database_url
 from .settings import *
 
 # Production settings
@@ -13,9 +14,6 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 
 # Database - Use environment variables for production
-# Render provides DATABASE_URL automatically for PostgreSQL
-import dj_database_url
-
 if 'DATABASE_URL' in os.environ:
     DATABASES = {
         'default': dj_database_url.parse(os.environ.get('DATABASE_URL'))
