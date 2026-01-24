@@ -94,7 +94,7 @@ class RoomOrderAdmin(admin.ModelAdmin):
             )
 
             # Format check_out date if available
-            bill_date = obj.check_out.strftime('%Y-%m-%d %H:%M') if obj.check_out else "N/A"
+            bill_date = obj.check_out.strftime('%Y-%m-%d') if obj.check_out else "N/A"
 
             # Build the ordered items table HTML
             items_table_html = """
@@ -111,7 +111,7 @@ class RoomOrderAdmin(admin.ModelAdmin):
             """
 
             if hasattr(obj, 'roomorderitem_set') and obj.roomorderitem_set.exists():
-                for item in obj.roomorderitem_set.all():
+                for item in obj.roomorderitem_set.exclude(status='cancelled').all():
                     # Ensure item.price is treated as a float for calculation and format it
                     item_price_float = float(item.price)
                     item_subtotal = item.quantity * item_price_float

@@ -30,7 +30,7 @@ SECRET_KEY = 'django-insecure-v)s7wmc3)za=5+q0f*weh%=$2do_ri1(*wv3xa5$8w_3e3)gr&
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.15.67', '192.168.110.49', '192.168.110.79','192.168.110.170','192.168.110.164']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.110.125']
 
 
 INSTALLED_APPS = [
@@ -98,7 +98,7 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'NAME': 'restaurant.validators.CustomPasswordValidator',
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -120,11 +120,18 @@ AUTHENTICATION_BACKENDS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kathmandu'
 
 USE_I18N = True
 
 USE_TZ = True
+
+# Format datetime in forms
+TIME_INPUT_FORMATS = [
+    '%I:%M %p',  # 12-hour format with AM/PM
+    '%H:%M',     # 24-hour format
+    '%H:%M:%S',  # 24-hour format with seconds
+]
 
 
 # Static files (CSS, JavaScript, Images)

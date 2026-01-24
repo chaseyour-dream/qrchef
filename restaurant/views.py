@@ -572,18 +572,30 @@ def get_category_by_room_number(request):
 @require_http_methods(["GET"])
 def room_access(request, token):
     try:
-        # Decode and verify the JWT token
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=['HS256'])
-        room_number = payload.get('room')
+        print(f"[DEBUG] Received token: {token}")
         
-        # Check if token is expired
-        exp = payload.get('exp')
-        if datetime.now().timestamp() > exp:
+        # Decode and verify the JWT token
+        try:
+            payload = jwt.decode(token, settings.SECRET_KEY, algorithms=['HS256'])
+            print(f"[DEBUG] Decoded token: {payload}")
+        except jwt.ExpiredSignatureError:
+            print("[DEBUG] Token has expired")
             return JsonResponse({
                 'error': 'Access token has expired. Please scan the QR code again.'
             }, status=401)
+        except jwt.InvalidTokenError as e:
+            print(f"[DEBUG] Invalid token: {str(e)}")
+            return JsonResponse({
+                'error': 'Invalid access token. Please scan a valid QR code.'
+            }, status=400)
         
-        # Validate room number exists
+        room_number = str(payload.get('room'))
+        if not room_number:
+            return JsonResponse({
+                'error': 'Invalid room number in token'
+            }, status=400)
+        
+        # Validate room number exists in any category
         room_category = None
         for category in RoomCategory.objects.all():
             if room_number in category.get_room_numbers_list():
@@ -591,16 +603,20 @@ def room_access(request, token):
                 break
         
         if not room_category:
+            print(f"[DEBUG] Room number {room_number} not found in any category")
             return JsonResponse({
-                'error': 'Invalid room number'
-            }, status=400)
+                'error': f'Room {room_number} not found in the system.'
+            }, status=404)
         
-        # Store room number in session with expiration
+        # Store room number and category in session
         request.session['room_no'] = room_number
+        request.session['room_category'] = room_category.id
         request.session['room_access_time'] = datetime.now().timestamp()
-        request.session.modified = True  # Force session save
-        print("[DEBUG] Session set:", request.session['room_no'], request.session['room_access_time'])
-        request.session.save()  # Explicitly save session before redirect
+        request.session.set_expiry(86400)  # Session expires in 24 hours
+        request_session_modified = True
+        
+        print(f"[DEBUG] Session set - Room: {room_number}, Category: {room_category.name}")
+        
         # Redirect to menu page
         return redirect('menu')
         
@@ -1007,7 +1023,7 @@ def generate_sales_report_pdf(request, from_date=None, to_date=None, payment_met
 
         # Fetch related RoomOrderItems for each order
         for order in orders:
-            order.items = order.roomorderitem_set.all()
+            order.items = order.roomorderitem_set.exclude(status='cancelled').all()
 
         if orders:
             # Create a style for order details
@@ -1083,8 +1099,12 @@ def generate_sales_report_pdf(request, from_date=None, to_date=None, payment_met
                 rightIndent=10, # Adjust right indentation to align with total column
             )
 
-            # Calculate grand total before iterating through orders
-            grand_total = sum(order.get_total_bill() for order in orders)
+            # Calculate grand total before iterating through orders, excluding cancelled items
+            grand_total = sum(
+                sum(item.price * item.quantity 
+                    for item in order.roomorderitem_set.exclude(status='cancelled'))
+                for order in orders
+            )
             
             # Iterate through orders and add details + items
             for order in orders:
@@ -1095,8 +1115,8 @@ def generate_sales_report_pdf(request, from_date=None, to_date=None, payment_met
                 order_details_text = f"Room No.: <b>{order.room_number or 'N/A'}</b> | Customer Name: {order.customer_name or 'N/A'} | Date: {order.check_in.strftime('%Y-%m-%d') if order.check_in else 'N/A'}"
                 elements.append(Paragraph(order_details_text, order_details_style))
 
-                # Fetch items for this order (already done in the view, but ensure it's available)
-                order_items = order.roomorderitem_set.all()
+                # Fetch non-cancelled items for this order
+                order_items = order.roomorderitem_set.exclude(status='cancelled').all()
 
                 if order_items:
                     # Create table data for items, including header row

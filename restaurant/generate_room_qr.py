@@ -2,7 +2,7 @@ import os
 import sys
 import django
 from PIL import Image, ImageDraw, ImageFont
-import textwrap
+import textwrap 
 
 # Add the project directory to the Python path
 project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,26 +14,50 @@ django.setup()
 
 import qrcode
 import jwt
-from datetime import datetime, timedelta
 from django.conf import settings
 
 # Constants
 SECRET_KEY = settings.SECRET_KEY
-BASE_URL = "http://192.168.15.67:8000/menu/access/"
+BASE_URL = "http://192.168.110.125:8000/menu/access/"
 FONT_PATH = "arial.ttf"  # Make sure you have this font or change to a system font
 LOGO_PATH = os.path.join(settings.STATIC_ROOT, 'images', 'qr.png')  # Update with your logo path
 
 def generate_room_token(room_number):
-    # Create a JWT token with room number and expiration
+    # Create a JWT token with room number and 30-day expiration
+    from datetime import datetime, timedelta
+    
+    expiration = datetime.utcnow() + timedelta(days=30)
     payload = {
         'room': room_number,
-        'exp': datetime.now() + timedelta(hours=24)  # Token expires in 24 hours
+        'exp': expiration,
+        'iat': datetime.utcnow()
     }
-    print(f"Generating token for room {room_number}: exp={payload['exp']} now={datetime.now()}")
-    return jwt.encode(payload, SECRET_KEY, algorithm='HS256')
+    print(f"Generating token for room {room_number} (expires: {expiration} UTC)")
+    
+    try:
+        # Encode the token
+        token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
+        
+        # Ensure token is a string (not bytes)
+        if isinstance(token, bytes):
+            token = token.decode('utf-8')
+            
+        # Debug: Verify the token can be decoded
+        try:
+            decoded = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])
+            print(f"Token verified: {decoded}")
+            print(f"Token will expire at: {datetime.fromtimestamp(decoded['exp'])} UTC")
+        except Exception as e:
+            print(f"Error verifying token: {str(e)}")
+        
+        return token
+    except Exception as e:
+        print(f"Error generating token: {str(e)}")
+        raise
 
-def create_qr_with_design(room_number, qr_url):
-    # Generate QR code
+def create_qr_with_design(room_number, token):
+    # Generate QR code with the token in the URL
+    qr_url = f"{BASE_URL}{token}"
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
@@ -127,15 +151,15 @@ if not os.path.exists(output_dir):
 for room in room_numbers:
     # Generate secure token for the room
     token = generate_room_token(str(room))
-    qr_url = f"{BASE_URL}{token}"
     
-    # Create QR code with design
-    qr_img = create_qr_with_design(room, qr_url)
+    # Create QR code with design (passing token instead of URL)
+    qr_img = create_qr_with_design(room, token)
     
     # Save the image
     output_path = os.path.join(output_dir, f"room_{room}_qr.png")
     qr_img.save(output_path)
     print(f"Generated QR code for Room {room}: {output_path}")
+    print(f"QR Code URL: {BASE_URL}{token}")  # For debugging
 
 print("\nAll QR codes generated successfully in the 'qr_codes' directory.")
 print("You can now print these QR codes and place them in the respective rooms.")

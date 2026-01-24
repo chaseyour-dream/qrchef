@@ -125,7 +125,7 @@ class RoomOrder(models.Model):
 
     def get_total_cost_of_orders(self):
         total = 0.0
-        for item in self.roomorderitem_set.all():
+        for item in self.roomorderitem_set.exclude(status='cancelled'):
             try:
                 val = float(item.quantity) * float(item.price)
                 print("DEBUG get_total_cost_of_orders item:", val, type(val))
@@ -153,7 +153,10 @@ class RoomOrder(models.Model):
 
     def get_total_bill(self):
         room_charge = Decimal(str(self.get_room_charge()))
-        order_total = sum(Decimal(str(item.get_total_price())) for item in self.roomorderitem_set.all())
+        order_total = sum(
+            Decimal(str(item.get_total_price())) 
+            for item in self.roomorderitem_set.exclude(status='cancelled')
+        )
         return room_charge + order_total
 
     def __str__(self):
