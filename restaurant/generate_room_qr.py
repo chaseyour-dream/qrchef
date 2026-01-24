@@ -13,7 +13,10 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'myproject.settings')
 django.setup()
 
 import qrcode
-import jwt
+try:
+    import jwt
+except ImportError:
+    jwt = None
 from django.conf import settings
 
 # Constants

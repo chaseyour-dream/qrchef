@@ -15,7 +15,10 @@ import json
 import logging
 from django.views.decorators.http import require_GET
 from django.utils import timezone
-import jwt
+try:
+    import jwt
+except ImportError:
+    jwt = None
 from datetime import datetime, timedelta
 from django.views.decorators.http import require_http_methods
 from django.db.models import Q, Count, Sum, F, Avg, ExpressionWrapper
