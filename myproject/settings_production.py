@@ -34,6 +34,10 @@ else:
 SECRET_KEY = os.environ.get('SECRET_KEY', 'your-secret-key-here')
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost').split(',')
 
+# Add render.com domains if not in environment
+if 'qrchef.onrender.com' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('qrchef.onrender.com')
+
 # Static files for production
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
