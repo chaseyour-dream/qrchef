@@ -63,13 +63,8 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'restaurant', 'static'),
 ]
 
-# Debug static files
-print(f"DEBUG: STATIC_ROOT = {os.path.join(BASE_DIR, 'staticfiles')}")
-print(f"DEBUG: STATICFILES_DIRS = {[os.path.join(BASE_DIR, 'restaurant', 'static')]}")
-print(f"DEBUG: BASE_DIR = {BASE_DIR}")
-
-# WhiteNoise configuration
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# WhiteNoise configuration - Use simpler storage to avoid CSS processing issues
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 WHITENOISE_USE_FINDERS = True
 WHITENOISE_AUTOREFRESH = True
 WHITENOISE_SKIP_COMPRESS_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', 'tgz', 'bz2', 'tbz', 'xz', 'br']
