@@ -5,6 +5,18 @@ from .settings import *
 # Production settings
 DEBUG = False
 
+# Add WhiteNoise middleware for static files
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Add WhiteNoise
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
 # Security settings
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -41,12 +53,6 @@ if 'qrchef.onrender.com' not in ALLOWED_HOSTS:
 # Temporary: Allow all hosts if we're having issues
 if os.environ.get('ALLOW_ALL_HOSTS', 'False').lower() == 'true':
     ALLOWED_HOSTS = ['*']
-    print("DEBUG: Using ALLOWED_HOSTS = ['*'] due to ALLOW_ALL_HOSTS=True")
-
-# Debug: Print ALLOWED_HOSTS to logs
-print(f"DEBUG: ALLOWED_HOSTS = {ALLOWED_HOSTS}")
-print(f"DEBUG: SECRET_KEY exists = {bool(SECRET_KEY)}")
-print(f"DEBUG: DJANGO_SETTINGS_MODULE = {os.environ.get('DJANGO_SETTINGS_MODULE', 'NOT SET')}")
 
 # Static files for production
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
