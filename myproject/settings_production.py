@@ -38,6 +38,16 @@ ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost').split(',')
 if 'qrchef.onrender.com' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('qrchef.onrender.com')
 
+# Temporary: Allow all hosts if we're having issues
+if os.environ.get('ALLOW_ALL_HOSTS', 'False').lower() == 'true':
+    ALLOWED_HOSTS = ['*']
+    print("DEBUG: Using ALLOWED_HOSTS = ['*'] due to ALLOW_ALL_HOSTS=True")
+
+# Debug: Print ALLOWED_HOSTS to logs
+print(f"DEBUG: ALLOWED_HOSTS = {ALLOWED_HOSTS}")
+print(f"DEBUG: SECRET_KEY exists = {bool(SECRET_KEY)}")
+print(f"DEBUG: DJANGO_SETTINGS_MODULE = {os.environ.get('DJANGO_SETTINGS_MODULE', 'NOT SET')}")
+
 # Static files for production
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
