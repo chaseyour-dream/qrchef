@@ -55,12 +55,25 @@ if os.environ.get('ALLOW_ALL_HOSTS', 'False').lower() == 'true':
     ALLOWED_HOSTS = ['*']
 
 # Static files for production
+STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
-# WhiteNoise settings for better static file handling
+# Static files directories
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'restaurant', 'static'),
+]
+
+# Debug static files
+print(f"DEBUG: STATIC_ROOT = {os.path.join(BASE_DIR, 'staticfiles')}")
+print(f"DEBUG: STATICFILES_DIRS = {[os.path.join(BASE_DIR, 'restaurant', 'static')]}")
+print(f"DEBUG: BASE_DIR = {BASE_DIR}")
+
+# WhiteNoise configuration
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 WHITENOISE_USE_FINDERS = True
 WHITENOISE_AUTOREFRESH = True
+WHITENOISE_SKIP_COMPRESS_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', 'tgz', 'bz2', 'tbz', 'xz', 'br']
+WHITENOISE_MAX_AGE = 31536000  # 1 year
 
 # Email settings (use environment variables)
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'qrchef7@gmail.com')
