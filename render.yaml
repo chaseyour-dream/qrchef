@@ -7,7 +7,7 @@ services:
   - type: web
     name: qrchef
     runtime: python3
-    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --no-input"
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate && python create_superuser.py"
     startCommand: "gunicorn myproject.wsgi:application --host 0.0.0.0 --port $PORT"
     plan: free
     rootDir: .
@@ -25,3 +25,9 @@ services:
         value: myproject.settings_production
       - key: ALLOWED_HOSTS
         value: "*"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_EMAIL
+        value: admin@qrchef.com
+      - key: ADMIN_PASSWORD
+        value: QRChef2025!

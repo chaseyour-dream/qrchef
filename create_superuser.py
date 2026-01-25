@@ -7,15 +7,15 @@ import django
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 # Set up Django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'myproject.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'myproject.settings_production')
 django.setup()
 
 from django.contrib.auth.models import User
 
 def create_superuser():
-    username = 'admin'
-    email = 'admin@example.com'
-    password = 'admin123'
+    username = os.environ.get('ADMIN_USERNAME', 'admin')
+    email = os.environ.get('ADMIN_EMAIL', 'admin@qrchef.com')
+    password = os.environ.get('ADMIN_PASSWORD', 'QRChef2025!')
     
     if User.objects.filter(username=username).exists():
         print(f"Superuser '{username}' already exists!")
