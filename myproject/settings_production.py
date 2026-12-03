@@ -43,7 +43,11 @@ else:
     }
 
 # Use environment variables for sensitive data
-SECRET_KEY = os.environ['SECRET_KEY']
+# Read from the SECRET_KEY environment variable. If it is not set, fall back to the
+# value loaded by settings.py so the build does not crash; set SECRET_KEY on the host.
+SECRET_KEY = os.environ.get('SECRET_KEY', SECRET_KEY)
+if 'SECRET_KEY' not in os.environ:
+    print('WARNING: SECRET_KEY environment variable is not set; using the fallback key.')
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost').split(',')
 
 # Add render.com domains if not in environment
