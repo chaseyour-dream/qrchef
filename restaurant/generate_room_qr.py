@@ -21,7 +21,7 @@ from django.conf import settings
 
 # Constants
 SECRET_KEY = settings.SECRET_KEY
-BASE_URL = "http://192.168.110.125:8000/menu/access/"
+BASE_URL = os.environ.get("QR_BASE_URL", "http://localhost:8000/menu/access/")
 FONT_PATH = "arial.ttf"  # Make sure you have this font or change to a system font
 LOGO_PATH = os.path.join(settings.STATIC_ROOT, 'images', 'qr.png')  # Update with your logo path
 
@@ -147,7 +147,7 @@ def create_qr_with_design(room_number, token):
 room_numbers = range(101, 122)
 
 # Create output directory if it doesn't exist
-output_dir = "qr_codes"
+output_dir = os.path.join(project_dir, "qr_codes")
 if not os.path.exists(output_dir):
     os.makedirs(output_dir)
 

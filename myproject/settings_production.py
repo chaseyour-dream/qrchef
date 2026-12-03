@@ -43,7 +43,7 @@ else:
     }
 
 # Use environment variables for sensitive data
-SECRET_KEY = os.environ.get('SECRET_KEY', 'your-secret-key-here')
+SECRET_KEY = os.environ['SECRET_KEY']
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost').split(',')
 
 # Add render.com domains if not in environment
@@ -71,8 +71,8 @@ WHITENOISE_SKIP_COMPRESS_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'zip
 WHITENOISE_MAX_AGE = 31536000  # 1 year
 
 # Email settings (use environment variables)
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'qrchef7@gmail.com')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', 'xagf hxtz stnr hsdj')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 
 # Media files for production (consider using cloud storage)
 if os.environ.get('USE_S3') == 'TRUE':

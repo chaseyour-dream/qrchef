@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}eSewa Test - QR Chef{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    .test-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="test-container">
+        <h2 class="text-center mb-4">eSewa Payment Test</h2>
+        
+        <div class="alert alert-info">
+            <h5>Testing eSewa Integration</h5>
+            <p>This form will test the connection to eSewa's payment gateway.</p>
+        </div>
+        
+        <!-- Test form with minimal eSewa parameters -->
+        <form action="https://uat.esewa.com.np/epay/main" method="POST" target="_blank">
+            <input value="100" name="tAmt" type="hidden">
+            <input value="100" name="amt" type="hidden">
+            <input value="0" name="txAmt" type="hidden">
+            <input value="0" name="psc" type="hidden">
+            <input value="0" name="pdc" type="hidden">
+            <input value="EPAYTEST" name="scd" type="hidden">
+            <input value="TEST-ORDER-123" name="pid" type="hidden">
+            <input value="{{ request.build_absolute_uri }}/payment/esewa/success/" name="su" type="hidden">
+            <input value="{{ request.build_absolute_uri }}/payment/esewa/failure/" name="fu" type="hidden">
+            
+            <div class="text-center">
+                <button type="submit" class="btn btn-success btn-lg">
+                    Test eSewa Payment (Rs. 100)
+                </button>
+            </div>
+        </form>
+        
+        <div class="mt-4">
+            <h5>Test Parameters:</h5>
+            <ul>
+                <li><strong>Amount:</strong> Rs. 100</li>
+                <li><strong>Merchant Code:</strong> EPAYTEST</li>
+                <li><strong>Product ID:</strong> TEST-ORDER-123</li>
+                <li><strong>Gateway URL:</strong> https://uat.esewa.com.np/epay/main</li>
+            </ul>
+            
+            <h5>eSewa Test Credentials:</h5>
+            <ul>
+                <li><strong>eSewa ID:</strong> 9806800001 (or 9806800002/3/4/5)</li>
+                <li><strong>Password:</strong> Nepal@123</li>
+                <li><strong>MPIN:</strong> 1122</li>
+                <li><strong>Token:</strong> 123456</li>
+            </ul>
+        </div>
+        
+        <div class="alert alert-success mt-3">
+            <strong>How to Test:</strong>
+            <ol>
+                <li>Click the test button below</li>
+                <li>You'll be redirected to eSewa's test environment</li>
+                <li>Use the credentials above to log in</li>
+                <li>Complete the payment process</li>
+                <li>You'll be redirected back to our success page</li>
+            </ol>
+        </div>
+        
+        <div class="alert alert-warning mt-3">
+            <strong>Current Status:</strong> eSewa UAT environment appears to be down. 
+            The system is automatically using mock payments for testing.
+            <br><br>
+            <a href="{% url 'payment_status' %}" class="btn btn-sm btn-info">
+                <i class="fas fa-info-circle me-1"></i>View Payment System Status
+            </a>
+        </div>
+        
+        <div class="text-center mt-3">
+            <a href="{% url 'menu' %}" class="btn btn-outline-secondary">
+                Back to Menu
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

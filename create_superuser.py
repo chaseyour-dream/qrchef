@@ -14,8 +14,11 @@ from django.contrib.auth.models import User
 
 def create_superuser():
     username = os.environ.get('ADMIN_USERNAME', 'admin')
-    email = os.environ.get('ADMIN_EMAIL', 'admin@qrchef.com')
-    password = os.environ.get('ADMIN_PASSWORD', 'QRChef2025!')
+    email = os.environ.get('ADMIN_EMAIL', 'admin@example.com')
+    password = os.environ.get('ADMIN_PASSWORD')
+    if not password:
+        print("ADMIN_PASSWORD is not set; skipping superuser creation.")
+        return
     
     if User.objects.filter(username=username).exists():
         print(f"Superuser '{username}' already exists!")
@@ -29,7 +32,6 @@ def create_superuser():
     print(f"Superuser '{username}' created successfully!")
     print(f"Username: {username}")
     print(f"Email: {email}")
-    print(f"Password: {password}")
     print("\nYou can now login to the admin panel at /admin/")
 
 if __name__ == '__main__':

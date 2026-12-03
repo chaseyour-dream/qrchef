@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Payment System Status - QR Chef{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    .status-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+    
+    .status-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: bold;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    
+    .status-real {
+        background: #28a745;
+        color: white;
+    }
+    
+    .status-mock {
+        background: #ffc107;
+        color: #000;
+    }
+    
+    .status-error {
+        background: #dc3545;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="status-container">
+        <h2 class="text-center mb-4">Payment System Status</h2>
+        
+        <div class="status-card">
+            <div class="text-center">
+                {% if payment_mode == 'real' %}
+                    <div class="status-badge status-real">
+                        <i class="fas fa-check-circle me-2"></i>Real eSewa Active
+                    </div>
+                    <h4 class="text-success">eSewa UAT Environment Available</h4>
+                    <p>The system is using the real eSewa test environment. Payments will be processed through eSewa's official UAT gateway.</p>
+                {% elif payment_mode == 'mock' %}
+                    <div class="status-badge status-mock">
+                        <i class="fas fa-flask me-2"></i>Mock Payment Active
+                    </div>
+                    <h4 class="text-warning">Using Mock Payment System</h4>
+                    <p>The eSewa UAT environment is currently unavailable. The system is using mock payments for testing.</p>
+                {% else %}
+                    <div class="status-badge status-error">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Payment System Error
+                    </div>
+                    <h4 class="text-danger">Payment System Issue</h4>
+                    <p>There's an issue with the payment system configuration.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h5>System Configuration</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Current Mode:</strong> 
+                        {% if payment_mode == 'real' %}
+                            <span class="text-success">Real eSewa</span>
+                        {% elif payment_mode == 'mock' %}
+                            <span class="text-warning">Mock Payment</span>
+                        {% else %}
+                            <span class="text-danger">Unknown</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Auto Fallback:</strong> 
+                        {% if auto_fallback %}
+                            <span class="text-success">Enabled</span>
+                        {% else %}
+                            <span class="text-secondary">Disabled</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        {% if payment_mode == 'mock' %}
+        <div class="status-card">
+            <h5>Mock Payment Information</h5>
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>For Developers:</strong> Mock payments simulate the complete eSewa flow for testing purposes. 
+                All transactions are marked clearly as mock transactions in the admin panel.
+            </div>
+            <p><strong>Features:</strong></p>
+            <ul>
+                <li>Complete payment flow simulation</li>
+                <li>Realistic transaction IDs and reference numbers</li>
+                <li>Order confirmation and database updates</li>
+                <li>Clear mock payment indicators</li>
+            </ul>
+        </div>
+        {% endif %}
+        
+        {% if payment_mode == 'real' %}
+        <div class="status-card">
+            <h5>eSewa Test Credentials</h5>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Ready for Testing:</strong> Use these credentials in the eSewa UAT environment.
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>eSewa ID:</strong> 9806800001</p>
+                    <p><strong>Password:</strong> Nepal@123</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>MPIN:</strong> 1122</p>
+                    <p><strong>Token:</strong> 123456</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="text-center">
+            <a href="{% url 'menu' %}" class="btn btn-primary me-3">
+                <i class="fas fa-utensils me-2"></i>Back to Menu
+            </a>
+            <a href="{% url 'esewa_test' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-vial me-2"></i>Test eSewa Connection
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

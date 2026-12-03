@@ -949,11 +949,11 @@ def generate_sales_report_pdf(request, from_date=None, to_date=None, payment_met
         alignment=2, # Right alignment
     )
 
-    lodge_name = Paragraph("<font size=16><b>Bhanjyang Village and Lodge</b></font>", lodge_info_style) # Increased font size
+    lodge_name = Paragraph("<font size=16><b>QR Chef Demo Lodge</b></font>", lodge_info_style) # Increased font size
     # Add extra space after this paragraph
     lodge_name.spaceAfter = 10 # You can adjust this value as needed
-    lodge_address = Paragraph("<font size=10>Sarankot, Pokhara</font>", lodge_info_style) # Use new style
-    lodge_contact = Paragraph("<font size=10>Contact No: +977-9846852692</font>", lodge_info_style) # Use new style
+    lodge_address = Paragraph("<font size=10>Pokhara, Nepal</font>", lodge_info_style) # Use new style
+    lodge_contact = Paragraph("<font size=10>Contact No: +977-0000000000</font>", lodge_info_style) # Use new style
 
     # Create a table for the header to align logo and info
     header_data = [[logo, [lodge_name, lodge_address, lodge_contact]]]

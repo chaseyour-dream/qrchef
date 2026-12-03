@@ -92,12 +92,28 @@ class RoomOrder(models.Model):
     PAYMENT_METHOD_CHOICES = [
         ('Cash', 'Cash'),
         ('Online Payment', 'Online Payment'),
+        ('eSewa', 'eSewa'),
         # Add other payment methods here if needed
     ]
     payment_method = models.CharField(
         max_length=50,
         choices=PAYMENT_METHOD_CHOICES,
         null=True,  # Allow null for existing records
+        blank=True
+    )
+    
+    # eSewa payment fields
+    esewa_transaction_id = models.CharField(max_length=100, null=True, blank=True)
+    esewa_reference_id = models.CharField(max_length=100, null=True, blank=True)
+    esewa_payment_status = models.CharField(
+        max_length=20,
+        choices=[
+            ('pending', 'Pending'),
+            ('success', 'Success'),
+            ('failed', 'Failed'),
+        ],
+        default='pending',
+        null=True,
         blank=True
     )
 

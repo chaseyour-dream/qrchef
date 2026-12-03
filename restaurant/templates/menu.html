@@ -133,6 +133,48 @@
       margin-bottom: 0.6rem;
       text-align: center; /* Ensures text is centered */
     }
+    
+    .payment-method-section {
+      text-align: left;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+    
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .form-check {
+      display: flex;
+      align-items: center;
+      padding: 0.5rem;
+      border: 1px solid #dee2e6;
+      border-radius: 5px;
+      transition: all 0.2s ease;
+    }
+    
+    .form-check:hover {
+      background-color: #f8f9fa;
+      border-color: #28a745;
+    }
+    
+    .form-check-input:checked + .form-check-label {
+      color: #28a745;
+      font-weight: 600;
+    }
+    
+    .form-check-input {
+      margin-right: 0.5rem;
+    }
+    
+    .form-check-label {
+      cursor: pointer;
+      margin-bottom: 0;
+      display: flex;
+      align-items: center;
+    }
 
     @media (max-width: 600px) {
       .menu-heading {
@@ -878,6 +920,7 @@
       text-overflow: ellipsis;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
     }
 
@@ -1440,6 +1483,34 @@
                 <span class="cart-total-label">Total:</span>
                 <span class="cart-total-value" id="cart-total">Rs. 0</span>
             </div>
+            
+            <!-- Payment Method Selection -->
+            <div class="payment-method-section mb-3">
+                <label class="form-label" style="font-weight: 600; color: #333; margin-bottom: 0.5rem;">Payment Method:</label>
+                <div class="payment-options">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="payment_method" id="cash_payment" value="Cash" checked>
+                        <label class="form-check-label" for="cash_payment">
+                            <i class="fas fa-money-bill-wave me-2"></i>Cash Payment
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="payment_method" id="esewa_payment" value="eSewa">
+                        <label class="form-check-label" for="esewa_payment">
+                            <i class="fas fa-mobile-alt me-2"></i>eSewa Payment
+                            <small class="text-muted d-block" style="font-size: 0.8rem; margin-left: 1.5rem;">
+                                Auto-detects real eSewa or uses mock payment
+                            </small>
+                        </label>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <a href="{% url 'payment_status' %}" class="btn btn-sm btn-outline-info" style="font-size: 0.8rem;">
+                        <i class="fas fa-info-circle me-1"></i>Payment Status
+                    </a>
+                </div>
+            </div>
+            
             <button id="confirm-order" class="btn btn-success cart-confirm-btn">Confirm Order</button>
         </div>
     </div>
@@ -1707,46 +1778,46 @@
     function confirmOrder(e) {
       e.preventDefault();
 
-      console.log('confirmOrder function entered.'); // Log entry
-      console.log('[DEBUG] confirmOrder - isConfirmingOrder:', isConfirmingOrder); // Log flag state
+      console.log('confirmOrder function entered.');
+      console.log('[DEBUG] confirmOrder - isConfirmingOrder:', isConfirmingOrder);
 
-      if (isConfirmingOrder) { // Check if order confirmation is already in progress
+      if (isConfirmingOrder) {
         console.log('Order confirmation already in progress. Ignoring click.');
         return;
       }
 
       const confirmBtn = document.getElementById('confirm-order');
-      if (confirmBtn) console.log('[DEBUG] Confirm button disabled:', confirmBtn.disabled); // Log button state
-      if (confirmBtn) confirmBtn.disabled = true; // Disable button to prevent double clicks
+      if (confirmBtn) console.log('[DEBUG] Confirm button disabled:', confirmBtn.disabled);
+      if (confirmBtn) confirmBtn.disabled = true;
 
       if (Object.keys(window.cart).length === 0) {
-        console.log('Cart is empty. Alerting user.'); // Log before alert
+        console.log('Cart is empty. Alerting user.');
         alert('Your cart is empty!');
         if (confirmBtn) confirmBtn.disabled = false;
         return;
       }
 
       var roomNo = sessionStorage.getItem('room_no');
-      console.log('[DEBUG] confirmOrder - roomNo from sessionStorage:', roomNo); // Log roomNo
+      console.log('[DEBUG] confirmOrder - roomNo from sessionStorage:', roomNo);
       var qrScanTimestamp = sessionStorage.getItem('qr_scan_time');
-      console.log('[DEBUG] confirmOrder - qrScanTimestamp from sessionStorage:', qrScanTimestamp); // Log timestamp
+      console.log('[DEBUG] confirmOrder - qrScanTimestamp from sessionStorage:', qrScanTimestamp);
 
       // Check if room_no exists in session storage (from QR code scan)
       if (!roomNo) {
-        console.log('Room number not found in session storage. Alerting user.'); // Log before alert
+        console.log('Room number not found in session storage. Alerting user.');
         alert('Room number not found. Please scan the QR code.');
         if (confirmBtn) confirmBtn.disabled = false;
         return;
       }
 
-      // Optional: Check if QR session is expired (over 15 minutes) - keep this check if needed
+      // Optional: Check if QR session is expired (over 15 minutes)
       if (qrScanTimestamp) {
         var now = Date.now();
         var elapsed = now - parseFloat(qrScanTimestamp) * 1000;
-        console.log('[DEBUG] Session check - now:', now, 'accessTimeMs:', parseFloat(qrScanTimestamp) * 1000, 'elapsed:', elapsed); // Log session timing
+        console.log('[DEBUG] Session check - now:', now, 'accessTimeMs:', parseFloat(qrScanTimestamp) * 1000, 'elapsed:', elapsed);
 
         if (elapsed > 15 * 60 * 1000) { // 15 minutes in ms
-          console.log('Session expired. Alerting user.'); // Log before alert
+          console.log('Session expired. Alerting user.');
           alert('Session expired! Please scan the QR code again.');
           sessionStorage.removeItem('room_no');
           sessionStorage.removeItem('qr_scan_time');
@@ -1755,52 +1826,95 @@
         }
       }
 
-      isConfirmingOrder = true; // Set the flag to true as we start the process
-      console.log('Starting order confirmation fetch. isConfirmingOrder:', isConfirmingOrder); // Log fetch start and flag state
+      // Get selected payment method
+      const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+      console.log('[DEBUG] Selected payment method:', paymentMethod);
+
+      isConfirmingOrder = true;
+      console.log('Starting order confirmation. Payment method:', paymentMethod);
+
+      // Use smart eSewa order that auto-detects real vs mock
+      const endpoint = paymentMethod === 'eSewa' ? '{% url "smart_esewa_order" %}' : '{% url "confirm_order" %}';
 
       // Fetch API to send order data
-      fetch('{% url "confirm_order" %}', { // Use Django URL tag
+      fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRFToken': document.getElementById('csrf_token').value, // Get CSRF token from hidden input
+          'X-CSRFToken': document.getElementById('csrf_token').value,
         },
         body: JSON.stringify({
           items: Object.values(window.cart),
-          room_no: roomNo // Send the room number from session storage
+          room_no: roomNo,
+          payment_method: paymentMethod
         })
       })
       .then(response => {
-        console.log('[DEBUG] Fetch response received. Status:', response.status); // Log response status
+        console.log('[DEBUG] Fetch response received. Status:', response.status);
         if (!response.ok) {
-          // Check for specific status codes or general error
           console.error('HTTP error! status:', response.status);
-          // Attempt to read and log the error response body
           return response.text().then(text => { throw new Error(`HTTP error! status: ${response.status}, body: ${text}`); });
         }
         return response.json();
       })
       .then(data => {
-        console.log('[DEBUG] Fetch succeeded. Response data:', data); // Log success data
+        console.log('[DEBUG] Fetch succeeded. Response data:', data);
         if (data.success) {
-          alert('Order confirmed successfully!');
-          window.cart = {}; // Clear cart on successful order
-          saveCart();
-          updateCartDisplay();
-          // Optional: Redirect or show order details
+          if (paymentMethod === 'eSewa') {
+            // Handle eSewa payment
+            console.log('Redirecting to eSewa payment gateway');
+            
+            if (data.mock_mode) {
+              // Handle mock payment
+              console.log('Using mock eSewa payment');
+              window.location.href = data.payment_url;
+            } else {
+              // Create and submit eSewa form
+              const form = document.createElement('form');
+              form.method = 'POST';
+              form.action = data.payment_url;
+              form.style.display = 'none';
+              
+              // Add form data
+              if (data.form_data) {
+                Object.keys(data.form_data).forEach(key => {
+                  const input = document.createElement('input');
+                  input.type = 'hidden';
+                  input.name = key;
+                  input.value = data.form_data[key];
+                  form.appendChild(input);
+                });
+              }
+              
+              document.body.appendChild(form);
+              form.submit();
+            }
+            
+            // Clear cart after successful order creation
+            window.cart = {};
+            saveCart();
+            updateCartDisplay();
+            
+          } else {
+            // Handle cash payment
+            alert('Order confirmed successfully! Payment will be collected in cash.');
+            window.cart = {};
+            saveCart();
+            updateCartDisplay();
+          }
         } else {
-          console.warn('Order confirmation failed:', data.message); // Log failure message
+          console.warn('Order confirmation failed:', data.message);
           alert('Failed to confirm order: ' + (data.message || 'Unknown error'));
         }
       })
       .catch((error) => {
-        console.error('Error during order confirmation fetch:', error); // Log fetch error
+        console.error('Error during order confirmation fetch:', error);
         alert('An error occurred while confirming your order: ' + error.message);
       })
       .finally(() => {
-        isConfirmingOrder = false; // Reset the flag after fetch is complete
-        if (confirmBtn) confirmBtn.disabled = false; // Re-enable button
-        console.log('Order confirmation process finished. isConfirmingOrder:', isConfirmingOrder); // Log process end and flag state
+        isConfirmingOrder = false;
+        if (confirmBtn) confirmBtn.disabled = false;
+        console.log('Order confirmation process finished. isConfirmingOrder:', isConfirmingOrder);
       });
     }
 

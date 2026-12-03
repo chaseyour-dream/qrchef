@@ -36,7 +36,6 @@ Thumbs.db
 
 # Static files (collected)
 staticfiles/
-static/
 
 # Backup files
 *.bak
@@ -49,3 +48,7 @@ restaurant/qr_codes/*.png
 
 # Migration files (optional - keep initial migration)
 # restaurant/migrations/0*.py
+# Data and secrets
+db_backup.json
+*.sqlite3
+.env

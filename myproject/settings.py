@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+from decouple import config  # reads values from a .env file or environment variables
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,12 +26,12 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-v)s7wmc3)za=5+q0f*weh%=$2do_ri1(*wv3xa5$8w_3e3)gr&'
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-key-for-local-development-only')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default='True') == 'True'
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.110.125']
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 
 
 INSTALLED_APPS = [
@@ -200,11 +201,29 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'qrchef7@gmail.com'  # <-- Replace with your Gmail address
-EMAIL_HOST_PASSWORD = 'xagf hxtz stnr hsdj'   # <-- Replace with your Gmail app password
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+# eSewa Payment Gateway Configuration
+ESEWA_MERCHANT_ID = config('ESEWA_MERCHANT_ID', default='EPAYTEST')  # eSewa public test merchant ID
+ESEWA_SECRET_KEY = config('ESEWA_SECRET_KEY', default='8gBm/:&EnhH.1/q')  # eSewa public UAT test key
+ESEWA_SUCCESS_URL = config('ESEWA_SUCCESS_URL', default='http://localhost:8000/payment/esewa/success/')
+ESEWA_FAILURE_URL = config('ESEWA_FAILURE_URL', default='http://localhost:8000/payment/esewa/failure/')
+ESEWA_PAYMENT_URL = 'https://uat.esewa.com.np/epay/main'  # Test URL, use 'https://esewa.com.np/epay/main' for production
+ESEWA_VERIFY_URL = 'https://uat.esewa.com.np/epay/transrec'  # Test URL, use 'https://esewa.com.np/epay/transrec' for production
+
+# Auto-fallback to mock payment when real eSewa is unavailable
+ESEWA_USE_MOCK_PAYMENT = True  # Set to False when eSewa UAT is working
+ESEWA_AUTO_FALLBACK = True  # Automatically fallback to mock if real eSewa fails
+
+# eSewa Test Credentials (for when UAT is available)
+# eSewa ID: 9806800001/2/3/4/5
+# Password: Nepal@123
+# MPIN: 1122
+# Token: 123456

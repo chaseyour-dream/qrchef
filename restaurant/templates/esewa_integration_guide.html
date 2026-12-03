@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}eSewa Integration Testing Guide{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">📖 eSewa Integration Testing Guide</h2>
+            
+            <!-- Current Configuration -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>⚙️ Current Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Merchant ID:</strong><br>
+                            <code>{{ current_config.merchant_id }}</code>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Payment URL:</strong><br>
+                            <code>{{ current_config.payment_url }}</code>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Mock Payment:</strong><br>
+                            <span class="badge badge-{% if current_config.use_mock %}warning{% else %}success{% endif %}">
+                                {% if current_config.use_mock %}Enabled{% else %}Disabled{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Integration Steps -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>🚀 Integration Testing Steps</h5>
+                </div>
+                <div class="card-body">
+                    {% for step in integration_steps %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-1">
+                                    <div class="badge badge-primary badge-pill" style="font-size: 1.2em;">
+                                        {{ step.step }}
+                                    </div>
+                                </div>
+                                <div class="col-md-11">
+                                    <h6>{{ step.title }}</h6>
+                                    <p class="mb-2">{{ step.description }}</p>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <strong>Action:</strong> {{ step.action }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Expected:</strong> {{ step.expected }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- API Documentation Summary -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>📋 eSewa API Documentation Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>🔑 Official Test Credentials</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>eSewa ID:</strong> <code>9806800001/2/3/4/5</code></li>
+                                <li><strong>Password:</strong> <code>Nepal@123</code></li>
+                                <li><strong>MPIN:</strong> <code>1122</code></li>
+                                <li><strong>Token:</strong> <code>123456</code></li>
+                                <li><strong>Merchant ID:</strong> <code>EPAYTEST</code></li>
+                                <li><strong>Secret Key:</strong> <code>8gBm/:&EnhH.1/q</code></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>🌐 API Endpoints</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>UAT Payment:</strong><br><code>https://uat.esewa.com.np/epay/main</code></li>
+                                <li><strong>UAT Verify:</strong><br><code>https://uat.esewa.com.np/epay/transrec</code></li>
+                                <li><strong>Production Payment:</strong><br><code>https://esewa.com.np/epay/main</code></li>
+                                <li><strong>Production Verify:</strong><br><code>https://esewa.com.np/epay/transrec</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Flow -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>🔄 Payment Flow</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h6>New Signature-Based Flow (Recommended):</h6>
+                                <ol>
+                                    <li>Generate HMAC-SHA256 signature using secret key</li>
+                                    <li>Create form with: amount, tax_amount, product_service_charge, product_delivery_charge, product_code, total_amount, transaction_uuid, success_url, failure_url, signed_field_names, signature</li>
+                                    <li>POST to eSewa payment URL</li>
+                                    <li>User completes payment on eSewa</li>
+                                    <li>eSewa redirects to success/failure URL with response</li>
+                                    <li>Verify payment using transaction status API</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="alert alert-warning">
+                                <h6>Legacy Flow (Fallback):</h6>
+                                <ol>
+                                    <li>Create form with: tAmt, amt, txAmt, psc, pdc, scd, pid, su, fu</li>
+                                    <li>POST to eSewa payment URL</li>
+                                    <li>User completes payment on eSewa</li>
+                                    <li>eSewa redirects with oid, refId, amt parameters</li>
+                                    <li>Verify payment using legacy verification API</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Troubleshooting -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>🔧 Troubleshooting</h5>
+                </div>
+                <div class="card-body">
+                    {% for issue in troubleshooting %}
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Issue:</strong><br>
+                                    {{ issue.issue }}
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Solution:</strong><br>
+                                    {{ issue.solution }}
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Setting:</strong><br>
+                                    <code>{{ issue.setting }}</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Response Status Codes -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>📊 eSewa Response Status Codes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge badge-success">COMPLETE</span></td>
+                                        <td>Successful Payment</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge badge-warning">PENDING</span></td>
+                                        <td>Payment Initiated but not completed</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge badge-info">FULL_REFUND</span></td>
+                                        <td>Full Payment refunded</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge badge-secondary">PARTIAL_REFUND</span></td>
+                                        <td>Partial payment refunded</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge badge-danger">CANCELED</span></td>
+                                        <td>Canceled/Reversed from eSewa</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge badge-dark">NOT_FOUND</span></td>
+                                        <td>Payment terminated/Session expired</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>⚡ Quick Actions</h5>
+                </div>
+                <div class="card-body text-center">
+                    <a href="{% url 'esewa_api_test_dashboard' %}" class="btn btn-primary mr-2">
+                        🧪 API Testing Dashboard
+                    </a>
+                    <a href="{% url 'payment_status' %}" class="btn btn-info mr-2">
+                        📊 Payment Status
+                    </a>
+                    <a href="{% url 'menu' %}" class="btn btn-success">
+                        🍽️ Test Live Order
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -28,6 +28,6 @@ services:
       - key: ADMIN_USERNAME
         value: admin
       - key: ADMIN_EMAIL
-        value: admin@qrchef.com
+        value: admin@example.com
       - key: ADMIN_PASSWORD
-        value: QRChef2025!
+        sync: false  # set this secret in the Render dashboard

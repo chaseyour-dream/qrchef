@@ -54,22 +54,26 @@ class OrderDateRangeFilter(admin.SimpleListFilter):
 class RoomOrderAdmin(admin.ModelAdmin):
     inlines = [RoomOrderItemInline]
     list_display = (
-        'room_number','customer_name', 'category', 'check_in', 'check_out', 'get_total_bill', 'payment_method', 'is_active',
+        'room_number','customer_name', 'category', 'check_in', 'check_out', 'get_total_bill', 'payment_method', 'esewa_payment_status', 'is_active',
           # Added customer_name to list_display
     )
-    list_filter = ('category', 'is_active', 'payment_method', 'check_in', 'check_out',)
-    search_fields = ('room_number__room_number', 'customer_name') # Assuming room_number is a CharField or similar, adjust if needed
+    list_filter = ('category', 'is_active', 'payment_method', 'esewa_payment_status', 'check_in', 'check_out',)
+    search_fields = ('room_number__room_number', 'customer_name', 'esewa_transaction_id', 'esewa_reference_id') # Assuming room_number is a CharField or similar, adjust if needed
     list_per_page = 10
     fieldsets = (
         (None, {
             'fields': ('room_number', 'customer_name', 'category', 'check_in', 'check_out', 'is_active', 'is_paid', 'status', 'payment_method'),
+        }),
+        ('eSewa Payment Details', {
+            'fields': ('esewa_transaction_id', 'esewa_reference_id', 'esewa_payment_status'),
+            'classes': ('collapse',),
         }),
         ('Bill Information', {
             'fields': ('bill_payments_section',),
             'classes': ('collapse',),
         }),
     )
-    readonly_fields = ('bill_payments_section',)
+    readonly_fields = ('bill_payments_section', 'esewa_transaction_id', 'esewa_reference_id')
 
     def get_total_bill(self, obj):
         return f"Rs {obj.get_total_bill():.2f}"
@@ -161,10 +165,10 @@ class RoomOrderAdmin(admin.ModelAdmin):
                             <p style="margin:0;font-size:0.9em;color:#777;">Date: <strong>{}</strong></p>
                         </div>
                         <div style="text-align:right;">
-                            <h2 style="margin:0;color:#555;font-size:1.5em;">Bhanjyang Village and Lodge</h2>
-                            <p style="margin:5px 0 0 0;font-size:0.9em;color:#777;">Sarankot</p>
-                            <p style="margin:0;font-size:0.9em;color:#777;">Pokhara,Nepal</p>
-                            <p style="margin:0;font-size:0.9em;color:#777;">Phone: +977 974-5522082</p>
+                            <h2 style="margin:0;color:#555;font-size:1.5em;">QR Chef Demo Lodge</h2>
+                            <p style="margin:5px 0 0 0;font-size:0.9em;color:#777;">Pokhara, Nepal</p>
+                            <p style="margin:0;font-size:0.9em;color:#777;">Gandaki Province 33700</p>
+                            <p style="margin:0;font-size:0.9em;color:#777;">Phone: +977-0000000000</p>
                         </div>
                     </div>
 

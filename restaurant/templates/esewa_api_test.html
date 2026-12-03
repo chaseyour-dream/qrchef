@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}eSewa API Testing Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">🧪 eSewa API Testing Dashboard</h2>
+            
+            <!-- Connectivity Status -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>📡 Connectivity Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="alert alert-{% if connectivity.status == 'success' %}success{% elif connectivity.status == 'warning' %}warning{% else %}danger{% endif %}">
+                                <strong>Status:</strong> {{ connectivity.message }}<br>
+                                <strong>URL:</strong> {{ connectivity.url }}<br>
+                                {% if connectivity.response_code %}
+                                <strong>Response Code:</strong> {{ connectivity.response_code }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-primary" onclick="testConnectivity()">🔄 Test Connectivity</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>⚙️ Current Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Merchant ID:</strong></td>
+                                    <td><code>{{ config.merchant_id }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Payment URL:</strong></td>
+                                    <td><code>{{ config.payment_url }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Verify URL:</strong></td>
+                                    <td><code>{{ config.verify_url }}</code></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Success URL:</strong></td>
+                                    <td><code>{{ config.success_url }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Failure URL:</strong></td>
+                                    <td><code>{{ config.failure_url }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mock Payment:</strong></td>
+                                    <td>
+                                        <span class="badge badge-{% if config.use_mock %}warning{% else %}success{% endif %}">
+                                            {% if config.use_mock %}Enabled{% else %}Disabled{% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Official Test Credentials -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>🔑 Official eSewa Test Credentials</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Use these credentials when testing on eSewa UAT:</strong>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>eSewa ID:</strong></td>
+                                    <td><code>{{ official_test_credentials.esewa_id }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Password:</strong></td>
+                                    <td><code>{{ official_test_credentials.password }}</code></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>MPIN:</strong></td>
+                                    <td><code>{{ official_test_credentials.mpin }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Token:</strong></td>
+                                    <td><code>{{ official_test_credentials.token }}</code></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Testing -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>🧪 API Testing</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Signature Generation Test</h6>
+                            <div class="form-group">
+                                <label>Test Amount:</label>
+                                <input type="number" id="testAmount" class="form-control" value="100" min="1">
+                            </div>
+                            <button class="btn btn-success" onclick="testSignature()">🔐 Test Signature</button>
+                            
+                            <div id="signatureResult" class="mt-3" style="display: none;">
+                                <div class="alert alert-success">
+                                    <h6>Signature Test Result:</h6>
+                                    <div id="signatureDetails"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6>Test Payment Data</h6>
+                            <div class="alert alert-light">
+                                <strong>Transaction ID:</strong> <code>{{ test_transaction_id }}</code><br>
+                                <strong>Method:</strong> 
+                                {% if test_payment_data.signature %}
+                                    <span class="badge badge-success">New Format (with signature)</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Legacy Format</span>
+                                {% endif %}
+                            </div>
+                            
+                            <details>
+                                <summary>View Form Data</summary>
+                                <pre class="mt-2 p-2 bg-light">{{ test_payment_data|pprint }}</pre>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Payment Test -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>🚀 Live Payment Test</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Warning:</strong> This will redirect you to eSewa UAT for actual payment testing.
+                        Use the official test credentials provided above.
+                    </div>
+                    
+                    <form id="testPaymentForm" action="{{ config.payment_url }}" method="POST" target="_blank">
+                        {% for key, value in test_payment_data.items %}
+                            <input type="hidden" name="{{ key }}" value="{{ value }}">
+                        {% endfor %}
+                        
+                        <button type="submit" class="btn btn-primary btn-lg" 
+                                {% if connectivity.status != 'success' %}disabled{% endif %}>
+                            💳 Test Live Payment (Rs. 100)
+                        </button>
+                        
+                        {% if connectivity.status != 'success' %}
+                            <small class="text-muted d-block mt-2">
+                                Live payment test disabled - eSewa not accessible
+                            </small>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <!-- Integration Guide Link -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6>Need help with integration?</h6>
+                    <a href="{% url 'esewa_integration_guide' %}" class="btn btn-info">
+                        📖 View Integration Guide
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function testConnectivity() {
+    const button = event.target;
+    button.disabled = true;
+    button.innerHTML = '🔄 Testing...';
+    
+    fetch('{% url "test_esewa_connectivity_ajax" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        location.reload(); // Reload to show updated status
+    })
+    .catch(error => {
+        alert('Error testing connectivity: ' + error);
+        button.disabled = false;
+        button.innerHTML = '🔄 Test Connectivity';
+    });
+}
+
+function testSignature() {
+    const amount = document.getElementById('testAmount').value;
+    const button = event.target;
+    button.disabled = true;
+    button.innerHTML = '🔐 Testing...';
+    
+    fetch('{% url "test_esewa_signature" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            amount: parseFloat(amount)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('signatureResult').style.display = 'block';
+            document.getElementById('signatureDetails').innerHTML = `
+                <strong>Method:</strong> ${data.method}<br>
+                <strong>Transaction ID:</strong> <code>${data.transaction_id}</code><br>
+                <strong>Signature:</strong> <code>${data.signature || 'N/A (legacy mode)'}</code><br>
+                <strong>Test Message:</strong> <code>${data.test_message}</code>
+            `;
+        } else {
+            alert('Signature test failed: ' + data.error);
+        }
+        button.disabled = false;
+        button.innerHTML = '🔐 Test Signature';
+    })
+    .catch(error => {
+        alert('Error testing signature: ' + error);
+        button.disabled = false;
+        button.innerHTML = '🔐 Test Signature';
+    });
+}
+</script>
+{% endblock %}

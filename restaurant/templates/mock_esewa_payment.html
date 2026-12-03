@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mock eSewa Payment - QR Chef{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    .payment-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .mock-badge {
+        background: #ffc107;
+        color: #000;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        display: inline-block;
+    }
+    
+    .esewa-logo {
+        max-width: 200px;
+        height: auto;
+        margin: 1rem 0;
+    }
+    
+    .order-summary {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin: 1rem 0;
+    }
+    
+    .payment-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        font-size: 1.1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .payment-btn:hover {
+        background: #218838;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="payment-container">
+        <div class="text-center">
+            <div class="mock-badge">
+                <i class="fas fa-flask me-2"></i>MOCK PAYMENT MODE
+            </div>
+            <h2 class="mb-3">Complete Your Payment</h2>
+            <img src="https://esewa.com.np/common/images/esewa_logo.png" alt="eSewa" class="esewa-logo">
+        </div>
+        
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Testing Mode:</strong> This is a mock payment system for testing purposes. 
+            The real eSewa gateway appears to be unavailable.
+        </div>
+        
+        <div class="order-summary">
+            <h4>Order Summary</h4>
+            <div class="row">
+                <div class="col-6"><strong>Room Number:</strong></div>
+                <div class="col-6">{{ order.room_number }}</div>
+            </div>
+            <div class="row">
+                <div class="col-6"><strong>Order ID:</strong></div>
+                <div class="col-6">#{{ order.id }}</div>
+            </div>
+            <div class="row">
+                <div class="col-6"><strong>Total Items:</strong></div>
+                <div class="col-6">{{ order.get_total_items }}</div>
+            </div>
+            <div class="row">
+                <div class="col-6"><strong>Food Total:</strong></div>
+                <div class="col-6">Rs. {{ order.get_total_cost_of_orders|floatformat:2 }}</div>
+            </div>
+            {% if order.get_room_charge > 0 %}
+            <div class="row">
+                <div class="col-6"><strong>Room Charge:</strong></div>
+                <div class="col-6">Rs. {{ order.get_room_charge|floatformat:2 }}</div>
+            </div>
+            {% endif %}
+            <hr>
+            <div class="row">
+                <div class="col-6"><strong>Total Amount:</strong></div>
+                <div class="col-6"><strong>Rs. {{ total_amount|floatformat:2 }}</strong></div>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <form action="{% url 'mock_esewa_success' %}" method="GET">
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <button type="submit" class="payment-btn">
+                    <i class="fas fa-credit-card me-2"></i>
+                    Simulate Payment Success - Rs. {{ total_amount|floatformat:2 }}
+                </button>
+            </form>
+            
+            <div class="mt-3">
+                <small class="text-muted">
+                    This will simulate a successful eSewa payment.
+                    <br>
+                    In production, this would redirect to the real eSewa gateway.
+                </small>
+            </div>
+            
+            <div class="mt-3">
+                <a href="{% url 'menu' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Menu
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
