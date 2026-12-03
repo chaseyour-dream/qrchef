@@ -25,20 +25,20 @@ SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 
-# Database - Use environment variables for production
-if 'DATABASE_URL' in os.environ:
+# Database
+# By default the demo runs on a SQLite file that is created and filled with demo data
+# during each build (see create_superuser.py). Data written at runtime is lost on the
+# next deploy or restart, which is fine for a public demo.
+# To use PostgreSQL instead, set USE_POSTGRES=true and DATABASE_URL on the host.
+if os.environ.get('USE_POSTGRES', 'false').lower() == 'true' and os.environ.get('DATABASE_URL'):
     DATABASES = {
-        'default': dj_database_url.parse(os.environ.get('DATABASE_URL'))
+        'default': dj_database_url.parse(os.environ['DATABASE_URL'])
     }
 else:
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DATABASE_NAME', 'myproject_db'),
-            'USER': os.environ.get('DATABASE_USER', 'postgres'),
-            'PASSWORD': os.environ.get('DATABASE_PASSWORD', ''),
-            'HOST': os.environ.get('DATABASE_HOST', 'localhost'),
-            'PORT': os.environ.get('DATABASE_PORT', '5432'),
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
 

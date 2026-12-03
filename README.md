@@ -62,9 +62,15 @@ Never commit `.env`, the database file or your virtual environment.
 
 ## Deployment
 
-`render.yaml`, `build.sh` and `Procfile` deploy the app to Render with PostgreSQL using
-`myproject/settings_production.py`. Set `ADMIN_PASSWORD` and any email or eSewa secrets in
-the Render dashboard.
+`render.yaml` and `Procfile` deploy the app to Render using `myproject/settings_production.py`.
+
+By default the live demo uses a **SQLite** database that is created during each build and
+filled with sample menu items, rooms and orders (`create_superuser.py` runs
+`populate_test_data.py` when the database is empty). Anything changed on the live demo is
+reset on the next deploy or restart. Set `LOAD_DEMO_DATA=false` to skip the sample data.
+
+To use PostgreSQL instead, set `USE_POSTGRES=true` and `DATABASE_URL`. Set `SECRET_KEY`,
+`ADMIN_PASSWORD` and any email or eSewa secrets in the Render dashboard.
 
 ## Authors
 

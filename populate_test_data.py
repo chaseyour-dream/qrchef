@@ -134,7 +134,7 @@ def create_rooms(room_categories):
                     'capacity': capacity,
                     'bed': bed,
                     'services': services,
-                    'image': 'rooms/delux.jpg'  # Placeholder
+                    'image': ''  # no photo; templates show a placeholder
                 }
             )
             if created:

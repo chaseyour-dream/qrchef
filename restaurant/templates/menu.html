@@ -1436,7 +1436,7 @@
               <div class="card h-100 menu-item" style="cursor:pointer">
                 <div class="row g-0">
                   <div class="col-4 d-flex align-items-center">
-                    <img src="{{ item.image.url }}" alt="{{ item.name }}" class="menu-img">
+                    <img src="{% if item.image %}{{ item.image.url }}{% else %}{% static 'images/food.jpeg' %}{% endif %}" alt="{{ item.name }}" class="menu-img">
                   </div>
                   <div class="col-8">
                     <div class="card-body">

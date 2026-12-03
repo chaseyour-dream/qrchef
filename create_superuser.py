@@ -34,5 +34,17 @@ def create_superuser():
     print(f"Email: {email}")
     print("\nYou can now login to the admin panel at /admin/")
 
+def load_demo_data():
+    """Fill an empty database with the sample menu, rooms and orders."""
+    from restaurant.models import Food
+    if Food.objects.exists():
+        print("Demo data already present; skipping.")
+        return
+    import populate_test_data
+    populate_test_data.main()
+
+
 if __name__ == '__main__':
     create_superuser()
+    if os.environ.get('LOAD_DEMO_DATA', 'true').lower() == 'true':
+        load_demo_data()

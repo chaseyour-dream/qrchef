@@ -379,7 +379,7 @@
         <div class="room-list">
   {% for room in rooms %}
     <div class="room-item">
-      <img src="{{ room.image.url }}" alt="{{ room.name }}" />
+      <img src="{% if room.image %}{{ room.image.url }}{% else %}{% static 'images/standard.jpg' %}{% endif %}" alt="{{ room.name }}" />
       <div class="ri-text">
         <h4>{{ room.name }}</h4>
         <h3 class="room-price">Rs {{ room.category.price_per_night }}<span>/Per Night</span></h3>
